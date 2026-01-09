@@ -1,0 +1,104 @@
+-- Name: Noor Samaha
+-- Student ID: 20120331
+
+
+SET SERVEROUTPUT ON;
+
+
+-- Q1 (1) & (2)
+-- Declare TODAY and TOMORROW and print values
+DECLARE
+    today DATE := SYSDATE;
+    tomorrow today%TYPE;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Hello World');
+
+    tomorrow := today + 1;
+
+    DBMS_OUTPUT.PUT_LINE('Today is: ' || today);
+    DBMS_OUTPUT.PUT_LINE('Tomorrow is: ' || tomorrow);
+END;
+/
+
+-- Q1 (3)
+-- Display last day of current month
+DECLARE
+    my_date DATE;
+    v_last_day DATE;
+BEGIN
+    my_date := SYSDATE;
+    v_last_day := LAST_DAY(my_date);
+
+    DBMS_OUTPUT.PUT_LINE('Last day of this month is: ' || v_last_day);
+END;
+/
+
+-- Q1 (4)
+-- Add 45 days and calculate months between
+
+DECLARE
+    today DATE := SYSDATE;
+    future_date DATE;
+    months_diff NUMBER;
+BEGIN
+    future_date := today + 45;
+    months_diff := MONTHS_BETWEEN(future_date, today);
+
+    DBMS_OUTPUT.PUT_LINE('Today: ' || today);
+    DBMS_OUTPUT.PUT_LINE('Future Date (after 45 days): ' || future_date);
+    DBMS_OUTPUT.PUT_LINE('Months between dates: ' || months_diff);
+END;
+/
+
+-- Q2
+-- Create countries table
+CREATE TABLE countries (
+    country_name VARCHAR2(50),
+    median_age NUMBER(6,2)
+);
+-- Insert sample data
+-------------------------------------------------
+INSERT INTO countries VALUES ('Japan', 48.4);
+INSERT INTO countries VALUES ('Jordan', 23.8);
+INSERT INTO countries VALUES ('Germany', 45.7);
+COMMIT;
+
+-- Q2 PL/SQL using %TYPE
+DECLARE
+    v_country_name countries.country_name%TYPE;
+    v_median_age   countries.median_age%TYPE;
+BEGIN
+    SELECT country_name, median_age
+    INTO v_country_name, v_median_age
+    FROM countries
+    WHERE country_name = 'Japan';
+
+    DBMS_OUTPUT.PUT_LINE(
+        'The median age in ' || v_country_name || ' is ' || v_median_age
+    );
+END;
+/
+
+
+
+-- Q2 using Explicit Cursor
+-------------------------------------------------
+DECLARE
+    CURSOR c_country IS
+        SELECT country_name, median_age
+        FROM countries
+        WHERE country_name = 'Japan';
+
+    v_country_name countries.country_name%TYPE;
+    v_median_age   countries.median_age%TYPE;
+BEGIN
+    OPEN c_country;
+    FETCH c_country INTO v_country_name, v_median_age;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'The median age in ' || v_country_name || ' is ' || v_median_age
+    );
+
+    CLOSE c_country;
+END;
+/
